@@ -1,0 +1,71 @@
+# AI Readiness, llms.txt, MCP & Crawler Auditor (`mycelia/ai-readiness-llms-txt-auditor`)
+
+> Audits any domain list for **AI-agent and LLM search readiness** in one parallel HTTP pass (no browser):
+> validates `/llms.txt` and `/llms-full.txt` with SPA soft-404 rejection, `.md` twins and `Accept: text/markdown`
+> negotiation, `.well-known` MCP / agent-skills / a2a / ai-plugin manifests, RFC 9309 `robots.txt` policy across
+> **8 AI crawlers**, JSON-LD entities and a 0-100 `ai_readiness_score` with `priority_fixes`.
+> Pay-per-event: `$2.00` per 1,000 reachable domains; unreachable domains cost `$0`.
+
+## Identity
+
+- Apify Actor slug: `mycelia/ai-readiness-llms-txt-auditor`
+- Apify Actor ID: `jAmKoP2x9WdsoYy2s` (version `0.1`, build `latest` = `0.1.3`)
+- Listing: https://apify.com/mycelia/ai-readiness-llms-txt-auditor
+- LLM-native listing (append `.md`): https://apify.com/mycelia/ai-readiness-llms-txt-auditor.md
+- MCP endpoint (add to any agent): `https://mcp.apify.com/?tools=mycelia/ai-readiness-llms-txt-auditor`
+- Token-free machine-readable input schema: `GET https://api.apify.com/v2/acts/mycelia~ai-readiness-llms-txt-auditor/builds/default`
+- Published example Tasks (one click each; append `.md` for the machine-readable rendition):
+  - llms.txt and Markdown validator for AI agents — <https://apify.com/mycelia/ai-readiness-llms-txt-auditor/examples/llms-txt-and-markdown-for-agents-validator> · machine-readable: <https://apify.com/mycelia/ai-readiness-llms-txt-auditor/examples/llms-txt-and-markdown-for-agents-validator.md>
+  - AI crawler robots.txt auditor (GPTBot, Perplexity, OAI) — <https://apify.com/mycelia/ai-readiness-llms-txt-auditor/examples/ai-search-crawler-robots-txt-auditor> · machine-readable: <https://apify.com/mycelia/ai-readiness-llms-txt-auditor/examples/ai-search-crawler-robots-txt-auditor.md>
+  - MCP and .well-known agent readiness score — <https://apify.com/mycelia/ai-readiness-llms-txt-auditor/examples/mcp-and-well-known-agent-readiness-score> · machine-readable: <https://apify.com/mycelia/ai-readiness-llms-txt-auditor/examples/mcp-and-well-known-agent-readiness-score.md>
+- Source / showcase repo: https://github.com/webstatic/ai-readiness-llms-txt-auditor
+- License: MIT (see `LICENSE`)
+
+## What one row contains
+
+`domain`, `reachable`, `http_status`, `final_url`, `title`, `meta_description`, `ai_readiness_score`,
+`readiness_grade` (A-F), `has_llms_txt`, `llms_txt_url`, `llms_txt_scope` (`root` | `linked` |
+`docs_subdomain`), `llms_txt_bytes`, `llms_txt_truncated`, `llms_txt_links_count`, `has_llms_full_txt`,
+`llms_full_txt_bytes`, `llms_full_txt_truncated`, `markdown_twin_supported`, `served_markdown_variant`,
+`well_known_manifests`, `has_robots_txt`, `ai_search_bots_allowed`, `ai_training_bots_allowed`,
+`allowed_ai_bots`, `blocked_ai_bots`, `meta_noai_directive`, `has_sitemap_xml`, `jsonld_types`,
+`thin_spa_shell`, `priority_fixes`, `elapsed_ms`, `error`.
+
+## Pricing (pay-per-event, measured)
+
+- `domain-audited` = `$0.002` per **reachable** domain → **$2.00 / 1,000**; `apify-actor-start` = `$0.00005`. Apify margin 20%.
+- **Unreachable, timed-out and DNS-failed domains are pushed to the dataset and never charged**
+  (`unreachable_free` in `SUMMARY`). `SUMMARY.charged_events == SUMMARY.reachable` in every run so far.
+- Invariant: `Actor.push_data(row)` runs **before** `Actor.charge(...)`, so a billing failure can never
+  cost a customer data they paid for.
+
+## Measured benchmark (cloud build `0.1.2`, run `9ETY21Vr5Tb8x2nIN`, 25 domains)
+
+- 25 rows / 23 reachable / `charged_events == 23`; 2 `.invalid` controls billed `$0`.
+- Per-domain latency (cloud only): min 351 ms · median 1,017 ms · p90 1,762 ms · max 2,501 ms. Whole run 9.3 s.
+- `llms.txt` found for 22 of 23 reachable domains (20 at root, 2 only on `docs.`).
+- Grades A 9 · B 13 · C 1 · F 2 (the F rows are the unreachable controls). AEO score median 76, max 100.
+- `figma.com` blocks `GPTBot`, `ClaudeBot`, `Google-Extended` and `CCBot` while allowing the AI-search bots.
+
+## Honest limits (measured, not assumed)
+
+- `llms_txt_bytes` / `llms_full_txt_bytes` are **floors**: bodies are read to 350 KB and
+  `*_truncated: true` marks the capped cases (`mailchimp.com/llms.txt` really is 526,839 B).
+- A root miss is not "no llms.txt": `anthropic.com` and `langchain.com` publish on `docs.` only, so they are
+  credited with `llms_txt_scope: "docs_subdomain"` plus the fix `publish_llms_txt_at_root`.
+- Redirects are followed: `gymshark.com` lands on `us.checkout.gymshark.com` (Shopify market page), which really
+  has no `<title>`; check `final_url` before acting on a metadata fix.
+- `robots.txt` evaluation is root-scoped RFC 9309 group matching; it cannot see per-path rules for bots that
+  never fetch.
+
+## Developer
+
+```bash
+python -m py_compile src/__init__.py src/__main__.py src/auditor.py src/main.py src/cli.py tests/test_auditor_unit.py
+python -m unittest discover -s tests -p "test_*.py"     # 14 tests, offline, deterministic
+python -m src.cli cloudflare.com anthropic.com figma.com
+apify validate-schema && apify push
+python make_icon.py                                     # regenerates store_icon_512.png, stdlib only
+```
+
+`src/main.py` imports the `apify` SDK and therefore does not run locally; `src/auditor.py` and `src/cli.py` do.

@@ -1,0 +1,19 @@
+{
+  "actorSpecification": 1,
+  "name": "ai-readiness-llms-txt-auditor",
+  "title": "AI Readiness, llms.txt, MCP & Crawler Auditor (AEO Score)",
+  "description": "Audit any domain list for AI-readiness: validates /llms.txt and /llms-full.txt (never a SPA soft-404), .md twins, .well-known MCP and agent-skills manifests, robots.txt policy for 8 AI crawlers, JSON-LD, and scores AEO 0-100. HTTP only; $2.00 per 1,000 reachable domains, dead ones cost $0.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "minMemoryMbytes": 256,
+  "defaultMemoryMbytes": 1024,
+  "maxMemoryMbytes": 4096,
+  "usesStandbyMode": false,
+  "dockerfile": "./Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

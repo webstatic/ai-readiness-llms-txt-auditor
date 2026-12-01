@@ -1,0 +1,58 @@
+{
+  "title": "AI Readiness, llms.txt, MCP & Crawler Auditor Input",
+  "description": "Provide company domains, full URLs, or Google Maps / directory export objects to audit AI search visibility, llms.txt standards, MCP manifests, and AI crawler permissions.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Domains or URLs",
+      "type": "array",
+      "description": "Bare domains (e.g. cloudflare.com), full URLs, or objects containing url/website fields. Duplicate domains are deduplicated automatically before billing.",
+      "editor": "stringList",
+      "prefill": [
+        "cloudflare.com",
+        "anthropic.com",
+        "stripe.com"
+      ],
+      "default": [
+        "cloudflare.com",
+        "stripe.com"
+      ]
+    },
+    "startUrls": {
+      "title": "Start URLs / Dataset Export Objects (Optional)",
+      "type": "array",
+      "description": "Optional URL objects from upstream scrapers (supports {url} or {website}).",
+      "editor": "requestListSources",
+      "default": []
+    },
+    "checkWellKnownManifests": {
+      "title": "Check .well-known MCP & Agent Skill Manifests",
+      "type": "boolean",
+      "description": "Probes /.well-known/mcp.json, /.well-known/agent-skills/index.json, /.well-known/agent.json, and /.well-known/ai-plugin.json with strict JSON validation.",
+      "default": true
+    },
+    "checkMarkdownTwin": {
+      "title": "Check Markdown Twin & Accept Negotiation",
+      "type": "boolean",
+      "description": "Tests whether the site serves clean text/markdown via .md URL suffix or Accept: text/markdown content negotiation.",
+      "default": true
+    },
+    "maxConcurrency": {
+      "title": "Max Concurrent Domains",
+      "type": "integer",
+      "description": "Number of domains audited in parallel (1 to 40).",
+      "minimum": 1,
+      "maximum": 40,
+      "default": 15
+    },
+    "timeoutSecs": {
+      "title": "Per-Domain Timeout (Seconds)",
+      "type": "integer",
+      "description": "Wall-clock timeout budget per domain (5 to 30 seconds).",
+      "minimum": 5,
+      "maximum": 30,
+      "default": 15
+    }
+  }
+}

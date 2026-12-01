@@ -1,0 +1,112 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": [
+      "domain",
+      "reachable",
+      "ai_readiness_score",
+      "readiness_grade",
+      "has_llms_txt",
+      "has_llms_full_txt",
+      "ai_search_bots_allowed",
+      "priority_fixes"
+    ],
+    "properties": {
+      "domain": { "type": "string" },
+      "input_url": { "type": "string" },
+      "final_url": { "type": ["string", "null"] },
+      "reachable": { "type": "boolean" },
+      "http_status": { "type": ["integer", "null"] },
+      "title": { "type": ["string", "null"] },
+      "meta_description": { "type": ["string", "null"] },
+      "ai_readiness_score": { "type": "integer" },
+      "readiness_grade": { "type": "string" },
+      "has_llms_txt": { "type": "boolean" },
+      "llms_txt_url": { "type": ["string", "null"] },
+      "llms_txt_scope": { "type": ["string", "null"] },
+      "llms_txt_bytes": { "type": "integer" },
+      "llms_txt_truncated": { "type": "boolean" },
+      "llms_txt_links_count": { "type": "integer" },
+      "llms_txt_has_h1": { "type": "boolean" },
+      "has_llms_full_txt": { "type": "boolean" },
+      "llms_full_txt_bytes": { "type": "integer" },
+      "llms_full_txt_truncated": { "type": "boolean" },
+      "markdown_twin_supported": { "type": "boolean" },
+      "served_markdown_variant": { "type": "boolean" },
+      "well_known_manifests": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "has_robots_txt": { "type": "boolean" },
+      "ai_search_bots_allowed": { "type": "boolean" },
+      "ai_training_bots_allowed": { "type": "boolean" },
+      "blocked_ai_bots": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "allowed_ai_bots": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "meta_noai_directive": { "type": "boolean" },
+      "has_sitemap_xml": { "type": "boolean" },
+      "jsonld_types": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "thin_spa_shell": { "type": "boolean" },
+      "priority_fixes": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "elapsed_ms": { "type": "integer" },
+      "error": { "type": ["string", "null"] }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "AI & llms.txt Readiness Audit",
+      "transformation": {
+        "fields": [
+          "domain",
+          "reachable",
+          "ai_readiness_score",
+          "readiness_grade",
+          "has_llms_txt",
+          "llms_txt_scope",
+          "has_llms_full_txt",
+          "markdown_twin_supported",
+          "served_markdown_variant",
+          "well_known_manifests",
+          "ai_search_bots_allowed",
+          "blocked_ai_bots",
+          "jsonld_types",
+          "priority_fixes",
+          "elapsed_ms"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "reachable": { "label": "Reachable", "format": "boolean" },
+          "ai_readiness_score": { "label": "AEO Score (0-100)", "format": "number" },
+          "readiness_grade": { "label": "Grade", "format": "text" },
+          "has_llms_txt": { "label": "llms.txt", "format": "boolean" },
+          "llms_txt_scope": { "label": "llms.txt scope", "format": "text" },
+          "has_llms_full_txt": { "label": "llms-full.txt", "format": "boolean" },
+          "markdown_twin_supported": { "label": "Markdown Twin", "format": "boolean" },
+          "served_markdown_variant": { "label": "Serves Markdown", "format": "boolean" },
+          "well_known_manifests": { "label": ".well-known Manifests", "format": "array" },
+          "ai_search_bots_allowed": { "label": "AI Search Allowed", "format": "boolean" },
+          "blocked_ai_bots": { "label": "Blocked AI Bots", "format": "array" },
+          "jsonld_types": { "label": "JSON-LD Entities", "format": "array" },
+          "priority_fixes": { "label": "Priority Fixes / Pitch Hooks", "format": "array" },
+          "elapsed_ms": { "label": "Latency (ms)", "format": "number" }
+        }
+      }
+    }
+  }
+}
